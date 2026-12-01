@@ -1,4 +1,4 @@
-package restaurant.processor;
+package restaurant.common;
 
 /** What the UI receives for features 2 and 3: one restaurant with both of its ratings. */
 public class RestaurantSummary {

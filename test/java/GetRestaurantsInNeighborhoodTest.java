@@ -5,7 +5,7 @@ import restaurant.data.InspectionReader;
 import restaurant.data.RatingReader;
 import restaurant.data.ZipCodeReader;
 import restaurant.processor.RestaurantProcessor;
-import restaurant.processor.RestaurantSummary;
+import restaurant.common.RestaurantSummary;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.Arrays;

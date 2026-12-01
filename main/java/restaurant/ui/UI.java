@@ -2,7 +2,7 @@ package restaurant.ui;
 
 import restaurant.common.Inspection;
 import restaurant.processor.RestaurantProcessor;
-import restaurant.processor.RestaurantSummary;
+import restaurant.common.RestaurantSummary;
 
 import java.util.List;
 import java.util.Optional;
