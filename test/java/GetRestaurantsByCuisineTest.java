@@ -138,11 +138,23 @@ class GetRestaurantsByCuisineTest {
     }
 
     @Test
-    void nullOrBlankCuisine_throwsIllegalArgumentException() {
+    void nullCuisine_throwsIllegalArgumentException() {
         RestaurantProcessor p = processor();
 
         assertThrows(IllegalArgumentException.class, () -> p.getRestaurantsByCuisine(null));
+    }
+
+    @Test
+    void emptyCuisine_throwsIllegalArgumentException() {
+        RestaurantProcessor p = processor();
+
         assertThrows(IllegalArgumentException.class, () -> p.getRestaurantsByCuisine(""));
+    }
+
+    @Test
+    void blankCuisine_throwsIllegalArgumentException() {
+        RestaurantProcessor p = processor();
+
         assertThrows(IllegalArgumentException.class, () -> p.getRestaurantsByCuisine("   "));
     }
 }

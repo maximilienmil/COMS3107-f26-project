@@ -106,13 +106,21 @@ public class RestaurantProcessor {
     }
 
 
-    /** Joins a rating with its inspection (matched by restaurant name). */
+    /**
+     * Joins a rating with its inspection. Prefers an inspection with the same
+     * name and zip code (chains share names); falls back to name only.
+     */
     RestaurantSummary buildSummary(Rating r) {
-        Optional<Inspection> inspection = Optional.empty();//findInspection(r.restaurant);
+        Optional<Inspection> inspection = Optional.empty();
         for (Inspection in : inspections) {
             if (sameText(in.restaurant, r.restaurant)) {
-                inspection = Optional.of(in);
-                break;
+                if (sameText(in.zip, r.zip)) {
+                    inspection = Optional.of(in);
+                    break;
+                }
+                if (inspection.isEmpty()) {
+                    inspection = Optional.of(in);
+                }
             }
         }
 

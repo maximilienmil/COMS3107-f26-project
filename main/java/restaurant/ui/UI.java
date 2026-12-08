@@ -170,7 +170,11 @@ public class UI {
                 return;
             }
             try {
-                double value = Double.parseDouble(scanner.nextLine().trim());
+                String text = scanner.nextLine().trim();
+                if (!text.matches("\\d+(\\.\\d+)?|\\.\\d+")) {
+                    throw new NumberFormatException(text);
+                }
+                double value = Double.parseDouble(text);
                 if (value >= 0 && value <= 5.0) {
                     minRating = value;
                 } else {

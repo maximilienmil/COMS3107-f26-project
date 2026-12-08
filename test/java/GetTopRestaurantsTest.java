@@ -91,19 +91,31 @@ class GetTopRestaurantsTest {
     }
 
     @Test
-    void ratingOutOfRange_throwsIllegalArgumentException() {
+    void negativeRating_throwsIllegalArgumentException() {
         assertThrows(IllegalArgumentException.class,
                 () -> restaurantProcessor.getTopRestaurants("Harlem", -0.1, "A", 1));
+    }
+
+    @Test
+    void ratingAboveFive_throwsIllegalArgumentException() {
         assertThrows(IllegalArgumentException.class,
                 () -> restaurantProcessor.getTopRestaurants("Harlem", 5.1, "A", 1));
+    }
+
+    @Test
+    void nanRating_throwsIllegalArgumentException() {
         assertThrows(IllegalArgumentException.class,
                 () -> restaurantProcessor.getTopRestaurants("Harlem", Double.NaN, "A", 1));
     }
 
     @Test
-    void invalidGrade_throwsIllegalArgumentException() {
+    void nullGrade_throwsIllegalArgumentException() {
         assertThrows(IllegalArgumentException.class,
                 () -> restaurantProcessor.getTopRestaurants("Harlem", 1, null, 1));
+    }
+
+    @Test
+    void unknownGrade_throwsIllegalArgumentException() {
         assertThrows(IllegalArgumentException.class,
                 () -> restaurantProcessor.getTopRestaurants("Harlem", 1, "D", 1));
     }

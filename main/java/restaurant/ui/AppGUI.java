@@ -243,7 +243,11 @@ public class AppGUI extends JFrame {
 
     private static Double parseDouble(String text, double min, double max) {
         try {
-            double v = Double.parseDouble(text.trim());
+            String t = text.trim();
+            if (!t.matches("\\d+(\\.\\d+)?|\\.\\d+")) {
+                return null;
+            }
+            double v = Double.parseDouble(t);
             return (v >= min && v <= max) ? v : null;
         } catch (NumberFormatException e) {
             return null;

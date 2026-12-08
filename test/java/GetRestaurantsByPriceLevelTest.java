@@ -80,6 +80,14 @@ class GetRestaurantsByPriceLevelTest {
         List<RestaurantSummary> results = p.getRestaurantsByPriceLevel("Harlem", 4);
 
         assertEquals(List.of("A", "C", "D", "B"), names(results));
+    }
+
+    @Test
+    void resultIncludesStreetFromInspection() {
+        RestaurantProcessor p = processor(rating("A", "10027", "3"));
+
+        List<RestaurantSummary> results = p.getRestaurantsByPriceLevel("Harlem", 4);
+
         assertEquals("BROADWAY", results.get(0).street);
     }
 
@@ -120,28 +128,58 @@ class GetRestaurantsByPriceLevelTest {
     }
 
     @Test
-    void noMatches_returnsEmptyList() {
+    void allAboveMaxLevel_returnsEmptyList() {
         RestaurantProcessor p = processor(rating("PRICEY", "10027", "4"));
 
         assertTrue(p.getRestaurantsByPriceLevel("Harlem", 1).isEmpty());
+    }
+
+    @Test
+    void unknownNeighborhood_returnsEmptyList() {
+        RestaurantProcessor p = processor(rating("PRICEY", "10027", "4"));
+
         assertTrue(p.getRestaurantsByPriceLevel("Nowhere", 4).isEmpty());
     }
 
     @Test
-    void nullOrBlankNeighborhood_throwsIllegalArgumentException() {
+    void nullNeighborhood_throwsIllegalArgumentException() {
         RestaurantProcessor p = processor();
 
         assertThrows(IllegalArgumentException.class, () -> p.getRestaurantsByPriceLevel(null, 2));
+    }
+
+    @Test
+    void emptyNeighborhood_throwsIllegalArgumentException() {
+        RestaurantProcessor p = processor();
+
         assertThrows(IllegalArgumentException.class, () -> p.getRestaurantsByPriceLevel("", 2));
+    }
+
+    @Test
+    void blankNeighborhood_throwsIllegalArgumentException() {
+        RestaurantProcessor p = processor();
+
         assertThrows(IllegalArgumentException.class, () -> p.getRestaurantsByPriceLevel("   ", 2));
     }
 
     @Test
-    void priceLevelOutOfRange_throwsIllegalArgumentException() {
+    void priceLevelZero_throwsIllegalArgumentException() {
         RestaurantProcessor p = processor();
 
         assertThrows(IllegalArgumentException.class, () -> p.getRestaurantsByPriceLevel("Harlem", 0));
+    }
+
+    @Test
+    void priceLevelFive_throwsIllegalArgumentException() {
+        RestaurantProcessor p = processor();
+
         assertThrows(IllegalArgumentException.class, () -> p.getRestaurantsByPriceLevel("Harlem", 5));
+    }
+
+    @Test
+    void negativePriceLevel_throwsIllegalArgumentException() {
+        RestaurantProcessor p = processor();
+
         assertThrows(IllegalArgumentException.class, () -> p.getRestaurantsByPriceLevel("Harlem", -1));
     }
 }

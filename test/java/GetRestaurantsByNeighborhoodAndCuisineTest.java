@@ -68,14 +68,22 @@ class GetRestaurantsByNeighborhoodAndCuisineTest {
     void blankNeighborhood_throwsIllegalArgumentException() {
         assertThrows(IllegalArgumentException.class,
                 () -> restaurantProcessor.getRestaurantsByNeighborhoodAndCuisine(" ", "Thai"));
+    }
+
+    @Test
+    void nullNeighborhood_throwsIllegalArgumentException() {
         assertThrows(IllegalArgumentException.class,
                 () -> restaurantProcessor.getRestaurantsByNeighborhoodAndCuisine(null, "Thai"));
     }
 
     @Test
-    void blankCuisine_throwsIllegalArgumentException() {
+    void emptyCuisine_throwsIllegalArgumentException() {
         assertThrows(IllegalArgumentException.class,
                 () -> restaurantProcessor.getRestaurantsByNeighborhoodAndCuisine("Harlem", ""));
+    }
+
+    @Test
+    void nullCuisine_throwsIllegalArgumentException() {
         assertThrows(IllegalArgumentException.class,
                 () -> restaurantProcessor.getRestaurantsByNeighborhoodAndCuisine("Harlem", null));
     }

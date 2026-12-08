@@ -92,10 +92,34 @@ class GetNeighborhoodReportTest{
     }
 
     @Test
-    void blankNeighborhood_throwsIllegalArgumentException() {
+    void mixedValidAndInvalidData_averagesUseOnlyValidValues() {
+        RestaurantProcessor restaurantProcessor = createProcessor(List.of(
+                        createRating("P1", "10027", "Pizza", "4.0", "2"),
+                        createRating("P2", "10027", "Pizza", "5.0", "4"),
+                        createRating("T1", "10027", "Thai", "n/a", "1")),
+                List.of(createInspection("P1", "10", "A"),
+                        createInspection("P2", "abc", "A"),
+                        createInspection("T1", "30", "B")));
+
+        NeighborhoodReport report = restaurantProcessor.getNeighborhoodReport("Harlem").get();
+
+        assertEquals(3, report.restaurantCount());
+        assertEquals(9.0 / 2, report.averageRating(), 1e-9);
+        assertEquals(40.0 / 2, report.averageInspectionScore(), 1e-9);
+        assertEquals(7.0 / 3, report.averagePriceLevel(), 1e-9);
+    }
+
+    @Test
+    void emptyNeighborhood_throwsIllegalArgumentException() {
         RestaurantProcessor restaurantProcessor = createProcessor(List.of(), List.of());
 
         assertThrows(IllegalArgumentException.class, () -> restaurantProcessor.getNeighborhoodReport(""));
+    }
+
+    @Test
+    void nullNeighborhood_throwsIllegalArgumentException() {
+        RestaurantProcessor restaurantProcessor = createProcessor(List.of(), List.of());
+
         assertThrows(IllegalArgumentException.class, () -> restaurantProcessor.getNeighborhoodReport(null));
     }
 }

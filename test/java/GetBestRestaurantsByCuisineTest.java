@@ -74,8 +74,12 @@ class GetBestRestaurantsByCuisineTest {
     }
 
     @Test
-    void blankNeighborhood_throwsIllegalArgumentException() {
+    void nullNeighborhood_throwsIllegalArgumentException() {
         assertThrows(IllegalArgumentException.class, () -> restaurantProcessor.getBestRestaurantsByCuisine(null));
+    }
+
+    @Test
+    void blankNeighborhood_throwsIllegalArgumentException() {
         assertThrows(IllegalArgumentException.class, () -> restaurantProcessor.getBestRestaurantsByCuisine("  "));
     }
 }
