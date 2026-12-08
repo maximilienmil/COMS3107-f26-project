@@ -1,6 +1,7 @@
 package restaurant.ui;
 
 import restaurant.common.Inspection;
+import restaurant.common.NeighborhoodReport;
 import restaurant.processor.RestaurantProcessor;
 import restaurant.common.RestaurantSummary;
 
@@ -18,6 +19,7 @@ public class UI {
     public UI(RestaurantProcessor rp){
         this.processor = rp;
     }
+
 
     public void doInspectionForRestaurant(Scanner scanner){
         System.out.println("Enter a restaurant name: ");
@@ -61,6 +63,26 @@ public class UI {
         }
     }
 
+    //for feature 1
+    public void doNeighborhoodAndCuisine(Scanner scanner) {
+        System.out.println("Enter a neighborhood name: ");
+        String n = scanner.nextLine().trim();
+        System.out.println("Enter a cuisine type: ");
+        String c = scanner.nextLine().trim();
+        List<RestaurantSummary> list = List.of();
+        if (!n.isEmpty() && !c.isEmpty()) {
+            list = processor.getRestaurantsByNeighborhoodAndCuisine(n, c);
+        }
+        if (list.isEmpty()) {
+            System.out.println(NO_RESTAURANTS);
+        } else {
+            for (RestaurantSummary restaurant : list) {
+                System.out.println(restaurant);
+            }
+        }
+    }
+
+
     public void doRestaurantsByPriceLevel(Scanner scanner){
         System.out.println("Enter a neighborhood name: ");
         String neighborhood = scanner.nextLine().trim();
@@ -94,6 +116,113 @@ public class UI {
             list.forEach(r -> System.out.println(r));
         }
     }
+
+    //for feature 2
+    public void doBestByCuisine(Scanner scanner) {
+        System.out.println("Enter a neighborhood name: ");
+        String n = scanner.nextLine().trim();
+        Map<String, List<RestaurantSummary>> best = n.isEmpty() ? Map.of() : processor.getBestRestaurantsByCuisine(n);
+        if (best.isEmpty()) {
+            System.out.println(NO_RESTAURANTS);
+            return;
+        }
+        for (Map.Entry<String, List<RestaurantSummary>> e : best.entrySet()) {
+            System.out.println(e.getKey() + ":");
+            e.getValue().forEach(r -> System.out.println("  " + r));
+        }
+    }
+
+    //for feature 3
+    public void doNeighborhoodReport(Scanner scanner) {
+        System.out.println("Enter a neighborhood name: ");
+        String neighborhood = scanner.nextLine().trim();
+
+        Optional<NeighborhoodReport> report = Optional.empty();
+        if (!neighborhood.isEmpty()) {
+            report = processor.getNeighborhoodReport(neighborhood);
+        }
+        if (report.isEmpty()) {
+            System.out.println(NO_RESTAURANTS);
+            return;
+        }
+
+        NeighborhoodReport result = report.get();
+        System.out.println("Number of restaurants: " + result.restaurantCount());
+        System.out.println("Average review rating: " + String.format("%.2f", result.averageRating()));
+        System.out.println("Average inspection score: " + String.format("%.2f", result.averageInspectionScore()));
+        System.out.println("Average price level: " + String.format("%.2f", result.averagePriceLevel()));
+        System.out.println("Most common cuisine(s): " + String.join(", ", result.mostCommonCuisines()));
+    }
+
+    //for feature 5
+    public void doTopRestaurants(Scanner scanner) {
+        System.out.println("Enter a neighborhood name: ");
+        String neighborhood = scanner.nextLine().trim();
+
+        Double minRating = null;
+        while (minRating == null) {
+            System.out.println("Enter minimum review rating (0-5.0): ");
+            if (!scanner.hasNextLine()) {
+                return;
+            }
+            try {
+                double value = Double.parseDouble(scanner.nextLine().trim());
+                if (value >= 0 && value <= 5.0) {
+                    minRating = value;
+                } else {
+                    System.out.println("Invalid selection");
+                }
+            } catch (NumberFormatException e) {
+                System.out.println("Invalid selection");
+            }
+        }
+        String minGrade = null;
+        while (minGrade == null) {
+            System.out.println("Enter minimum inspection grade (A, B, or C): ");
+            if (!scanner.hasNextLine()) {
+                return;
+            }
+            String input = scanner.nextLine().trim().toUpperCase();
+            if (input.equals("A") || input.equals("B") || input.equals("C")) {
+                minGrade = input;
+            }
+            else {
+                System.out.println("Invalid selection");
+            }
+        }
+        int count = 0;
+        while (count < 1) {
+            System.out.println("Enter number of restaurants to show: ");
+            if (!scanner.hasNextLine()) {
+                return;
+            }
+            try {
+                int value = Integer.parseInt(scanner.nextLine().trim());
+                if (value >= 1) {
+                    count = value;
+                }
+                else {
+                    System.out.println("Invalid selection");
+                }
+            }
+            catch (NumberFormatException e) {
+                System.out.println("Invalid selection");
+            }
+        }
+        List<RestaurantSummary> list = List.of();
+        if (!neighborhood.isEmpty()) {
+            list = processor.getTopRestaurants(neighborhood, minRating, minGrade, count);
+        }
+        if (list.isEmpty()) {
+            System.out.println(NO_RESTAURANTS);
+        }
+        else {
+            for (RestaurantSummary restaurant : list) {
+                System.out.println(restaurant);
+            }
+        }
+    }
+
 
     public void doRestaurantsByCuisine(Scanner scanner){
         System.out.println("Enter a cuisine type: ");
