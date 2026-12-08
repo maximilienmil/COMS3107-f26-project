@@ -119,4 +119,15 @@ class GetTopRestaurantsTest {
         assertThrows(IllegalArgumentException.class,
                 () -> restaurantProcessor.getTopRestaurants(" ", 1, "A", 1));
     }
+
+    @Test
+    void sameRating_sortedByName() {
+        RestaurantProcessor processor = createProcessor(List.of(
+                        createRating("ZETA", "10027", "Pizza", "4.0", "2"),
+                        createRating("ALPHA", "10027", "Pizza", "4.0", "2")),
+                List.of(createInspection("ZETA", "5", "A"),
+                        createInspection("ALPHA", "5", "A")));
+        assertEquals(List.of("ALPHA", "ZETA"),
+                namesOf(processor.getTopRestaurants("Harlem", 4.0, "A", 10)));
+    }
 }

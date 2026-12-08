@@ -1,5 +1,3 @@
-package java;
-
 import restaurant.common.Inspection;
 import restaurant.common.Rating;
 import restaurant.common.RestaurantSummary;

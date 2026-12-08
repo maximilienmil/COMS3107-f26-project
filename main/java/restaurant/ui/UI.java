@@ -148,10 +148,14 @@ public class UI {
 
         NeighborhoodReport result = report.get();
         System.out.println("Number of restaurants: " + result.restaurantCount());
-        System.out.println("Average review rating: " + String.format("%.2f", result.averageRating()));
-        System.out.println("Average inspection score: " + String.format("%.2f", result.averageInspectionScore()));
-        System.out.println("Average price level: " + String.format("%.2f", result.averagePriceLevel()));
+        System.out.println("Average review rating: " + formatAverage(result.averageRating()));
+        System.out.println("Average inspection score: " + formatAverage(result.averageInspectionScore()));
+        System.out.println("Average price level: " + formatAverage(result.averagePriceLevel()));
         System.out.println("Most common cuisine(s): " + String.join(", ", result.mostCommonCuisines()));
+    }
+
+    private static String formatAverage(double value) {
+        return Double.isNaN(value) ? "N/A" : String.format("%.2f", value);
     }
 
     //for feature 5
@@ -243,7 +247,9 @@ public class UI {
 
     public void showMenu(){
         System.out.println("1: Show inspection for restaurant\n2: Show restaurant info\n3: Get restaurants in neighborhood"
-                + "\n4: Get restaurants in neighborhood by price level\n5: Get restaurants by cuisine\n0: Exit");
+                + "\n4: Get restaurants in neighborhood by price level\n5: Get restaurants by cuisine"
+                + "\n6: Get restaurants by neighborhood and cuisine\n7: Get best restaurants by cuisine in neighborhood"
+                + "\n8: Get neighborhood report\n9: Get top restaurants by inspection grade and rating\n0: Exit");
     }
 
     public void start() {
@@ -266,6 +272,14 @@ public class UI {
                 doRestaurantsByPriceLevel(scanner);
             } else if (option.equals("5")){
                 doRestaurantsByCuisine(scanner);
+            } else if (option.equals("6")){
+                doNeighborhoodAndCuisine(scanner);
+            } else if (option.equals("7")){
+                doBestByCuisine(scanner);
+            } else if (option.equals("8")){
+                doNeighborhoodReport(scanner);
+            } else if (option.equals("9")){
+                doTopRestaurants(scanner);
             } else if (option.equals("0")){
                 break;
             } else {
