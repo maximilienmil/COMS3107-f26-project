@@ -5,11 +5,13 @@ import restaurant.processor.RestaurantProcessor;
 import restaurant.common.RestaurantSummary;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Scanner;
 
 public class UI {
     private static final String NO_DATA = "No data found";
+    private static final String NO_RESTAURANTS = "No restaurants found";
 
     private RestaurantProcessor processor;
 
@@ -59,8 +61,60 @@ public class UI {
         }
     }
 
+    public void doRestaurantsByPriceLevel(Scanner scanner){
+        System.out.println("Enter a neighborhood name: ");
+        String neighborhood = scanner.nextLine().trim();
+
+        int level = -1;
+        while (level == -1) {
+            System.out.println("Enter a price level (1-4): ");
+            if (!scanner.hasNextLine()) {
+                return;
+            }
+            String input = scanner.nextLine().trim();
+            try {
+                int value = Integer.parseInt(input);
+                if (value >= 1 && value <= 4) {
+                    level = value;
+                } else {
+                    System.out.println("Invalid selection");
+                }
+            } catch (NumberFormatException e) {
+                System.out.println("Invalid selection");
+            }
+        }
+
+        List<RestaurantSummary> list = List.of();
+        if (!neighborhood.isEmpty()) {
+            list = processor.getRestaurantsByPriceLevel(neighborhood, level);
+        }
+        if (list.isEmpty()) {
+            System.out.println(NO_RESTAURANTS);
+        } else {
+            list.forEach(r -> System.out.println(r));
+        }
+    }
+
+    public void doRestaurantsByCuisine(Scanner scanner){
+        System.out.println("Enter a cuisine type: ");
+        String cuisine = scanner.nextLine().trim();
+        Map<String, List<RestaurantSummary>> byNeighborhood = Map.of();
+        if (!cuisine.isEmpty()) {
+            byNeighborhood = processor.getRestaurantsByCuisine(cuisine);
+        }
+        if (byNeighborhood.isEmpty()) {
+            System.out.println(NO_RESTAURANTS);
+        } else {
+            for (Map.Entry<String, List<RestaurantSummary>> entry : byNeighborhood.entrySet()) {
+                System.out.println(entry.getKey() + ":");
+                entry.getValue().forEach(r -> System.out.println("  " + r));
+            }
+        }
+    }
+
     public void showMenu(){
-        System.out.println("1: Show inspection for restaurant\n2: Show restaurant info\n3: Get restaurants in neighborhood\n0: Exit");
+        System.out.println("1: Show inspection for restaurant\n2: Show restaurant info\n3: Get restaurants in neighborhood"
+                + "\n4: Get restaurants in neighborhood by price level\n5: Get restaurants by cuisine\n0: Exit");
     }
 
     public void start() {
@@ -79,6 +133,10 @@ public class UI {
                 doRestaurantInfo(scanner);
             } else if (option.equals("3")){
                 doRestaurantsInNeighborhood(scanner);
+            } else if (option.equals("4")){
+                doRestaurantsByPriceLevel(scanner);
+            } else if (option.equals("5")){
+                doRestaurantsByCuisine(scanner);
             } else if (option.equals("0")){
                 break;
             } else {

@@ -105,6 +105,74 @@ public class RestaurantProcessor {
         }
     }
 
+    /**
+     * Feature 4: restaurants in a neighborhood whose price level is at most maxPriceLevel,
+     * sorted by price level (highest first), then by name.
+     */
+    public List<RestaurantSummary> getRestaurantsByPriceLevel(String neighborhood, int maxPriceLevel) {
+        requireNonBlank(neighborhood, "Neighborhood");
+        if (maxPriceLevel < 1 || maxPriceLevel > 4) {
+            throw new IllegalArgumentException("Price level must be between 1 and 4.");
+        }
+
+        List<RestaurantSummary> results = new ArrayList<>();
+        for (RestaurantSummary s : getRestaurantsInNeighborhood(neighborhood)) {
+            int level = parsePriceLevel(s.priceLevel);
+            if (level >= 1 && level <= maxPriceLevel) {
+                results.add(s);
+            }
+        }
+
+        results.sort((a, b) -> {
+            int byLevel = Integer.compare(parsePriceLevel(b.priceLevel), parsePriceLevel(a.priceLevel));
+            return byLevel != 0 ? byLevel : a.restaurant.compareToIgnoreCase(b.restaurant);
+        });
+        return results;
+    }
+
+    /**
+     * Feature 6: all restaurants with the given cuisine, grouped by neighborhood.
+     * Neighborhoods are in alphabetical order and so are the restaurants inside each one.
+     * Restaurants whose zip code is not in any known neighborhood are left out.
+     */
+    public SortedMap<String, List<RestaurantSummary>> getRestaurantsByCuisine(String cuisine) {
+        requireNonBlank(cuisine, "Cuisine");
+
+        Map<String, String> neighborhoodByZip = new HashMap<>();
+        for (ZipCode z : zipCodes) {
+            if (z.zip != null && z.neighborhood != null) {
+                neighborhoodByZip.put(z.zip.trim(), z.neighborhood.trim());
+            }
+        }
+
+        SortedMap<String, List<RestaurantSummary>> results = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+        for (Rating r : ratings) {
+            if (sameText(r.cuisine, cuisine) && r.zip != null) {
+                String neighborhood = neighborhoodByZip.get(r.zip.trim());
+                if (neighborhood != null) {
+                    results.computeIfAbsent(neighborhood, k -> new ArrayList<>()).add(buildSummary(r));
+                }
+            }
+        }
+
+        for (List<RestaurantSummary> list : results.values()) {
+            list.sort((a, b) -> a.restaurant.compareToIgnoreCase(b.restaurant));
+        }
+        return results;
+    }
+
+    /** Returns the price level as an int, or -1 if it is missing or not a number. */
+    static int parsePriceLevel(String priceLevel) {
+        if (priceLevel == null) {
+            return -1;
+        }
+        try {
+            return Integer.parseInt(priceLevel.trim());
+        } catch (NumberFormatException e) {
+            return -1;
+        }
+    }
+
     public Optional<RestaurantSummary> getRestaurantInfo(String name) {
         requireNonBlank(name, "Restaurant name");
         for (Rating r : ratings) {
